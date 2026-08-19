@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // Extract JWT token from request header
             String jwt = getJwtFromRequest(request);
 
-            if (StringUtils.hasText(jwt) && jwtProvider.validateToken(jwt)) {
+            if (StringUtils.hasText(jwt) && jwtProvider.validateToken(jwt, request)) {
                 String username = jwtProvider.getUsernameFromJwt(jwt);
 
                 // Load UserDetails associated with the username

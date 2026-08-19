@@ -1,6 +1,7 @@
 package com.example.jwtdemo.jwt;
 
 import io.jsonwebtoken.*;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
@@ -66,19 +67,31 @@ public class JwtProvider {
      * Validate JWT Token
      */
     public boolean validateToken(String authToken) {
+        return validateToken(authToken, null);
+    }
+
+    /**
+     * Validate JWT Token and store exception in request attributes if validation fails
+     */
+    public boolean validateToken(String authToken, HttpServletRequest request) {
         try {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(authToken);
             return true;
         } catch (SignatureException ex) {
             log.error("Invalid JWT signature: {}", ex.getMessage());
+            if (request != null) request.setAttribute("exception", ex);
         } catch (MalformedJwtException ex) {
             log.error("Invalid JWT token: {}", ex.getMessage());
+            if (request != null) request.setAttribute("exception", ex);
         } catch (ExpiredJwtException ex) {
             log.error("Expired JWT token: {}", ex.getMessage());
+            if (request != null) request.setAttribute("exception", ex);
         } catch (UnsupportedJwtException ex) {
             log.error("Unsupported JWT token: {}", ex.getMessage());
+            if (request != null) request.setAttribute("exception", ex);
         } catch (IllegalArgumentException ex) {
             log.error("JWT claims string is empty: {}", ex.getMessage());
+            if (request != null) request.setAttribute("exception", ex);
         }
         return false;
     }
